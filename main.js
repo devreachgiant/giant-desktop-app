@@ -37,6 +37,12 @@ function createWindow() {
       contextIsolation: true,
       nodeIntegration: false,
       spellcheck: true,
+      // Electron throttles JS timers and background network/WebSocket activity by default
+      // once the window loses focus or is occluded. That delays the realtime chat
+      // subscription and its notification callbacks — messages arrive late and desktop
+      // notifications fire inconsistently. Disabled so chat stays live in the background,
+      // matching how Slack/Discord's Electron shells behave.
+      backgroundThrottling: false,
       preload: path.join(__dirname, 'preload.js')
     }
   });
