@@ -1,0 +1,48 @@
+name: Build Giant desktop (macOS)
+
+# Builds, code-signs, and notarizes the macOS .dmg on GitHub's macOS runners so a
+# trusted build is produced every time — never dependent on an individual's keychain.
+#
+# Required repository secrets (Settings -> Secrets and variables -> Actions):
+#   MAC_CSC_LINK                 base64 of the "Developer ID Application" certificate (.p12)
+#   MAC_CSC_KEY_PASSWORD         password for that .p12
+#   APPLE_ID                     Apple ID email used for notarization
+#   APPLE_APP_SPECIFIC_PASSWORD  app-specific password for that Apple ID
+#   APPLE_TEAM_ID                the 10-char Apple Developer Team ID
+# Also set the same APPLE_TEAM_ID in package.json -> build.mac.notarize.teamId.
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+jobs:
+  build-mac:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build, sign & notarize (macOS)
+        env:
+          CSC_LINK: ${{ secrets.MAC_CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.MAC_CSC_KEY_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: npx electron-builder --mac --publish never
+
+      - name: Upload DMG
+        uses: actions/upload-artifact@v4
+        with:
+          name: giant-macos
+          path: dist/*.dmg
