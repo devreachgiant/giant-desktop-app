@@ -61,6 +61,19 @@ exports.default = async function afterPack(context) {
   if (/-(x64|arm64)-temp$/.test(context.appOutDir)) return;
 
   if (hasRealIdentity()) {
+    // The placeholder is harmless while nothing signs -- notarization never runs, so it
+    // is never read. The moment a certificate exists it IS read, and Apple rejects the
+    // submission with an error that does not mention package.json at all. Say it plainly
+    // here instead, at the only moment anyone can act on it.
+    const notarize = (context.packager.config.mac || {}).notarize;
+    const teamId = notarize && notarize.teamId;
+    if (teamId && /REPLACE_WITH/i.test(teamId)) {
+      throw new Error(
+        'after-pack: a Developer ID certificate is present, but package.json still has\n' +
+        '  build.mac.notarize.teamId = "' + teamId + '"\n' +
+        'Notarization would fail. Put the real 10-character Apple Team ID there first.'
+      );
+    }
     console.log('  • after-pack: a Developer ID identity exists, leaving signing to electron-builder');
     return;
   }
