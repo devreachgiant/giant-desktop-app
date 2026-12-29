@@ -23,6 +23,11 @@ npm start
 You build each platform **on that platform** (a `.dmg` is built on a Mac, a `.exe` on Windows).
 Output lands in `dist/`.
 
+> **Mac builds show a security warning on first launch**, because the app is not notarized
+> by Apple yet. Users get past it with right-click → Open, once. Fixing that properly needs
+> an Apple Developer account — see **[SIGNING.md](SIGNING.md)** for the checklist. Do not
+> work around it by shipping an unsigned build; macOS blocks those outright as malware.
+
 ```bash
 npm run build:mac     # → dist/Giant-1.0.0.dmg      (run on macOS)
 npm run build:win     # → dist/Giant Setup 1.0.0.exe (run on Windows)
